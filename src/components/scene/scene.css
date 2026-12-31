@@ -1,0 +1,516 @@
+/* ============================================================================
+ * Aurelia Scene FX & Timeline Styles
+ * Strictly scoped to .scene-* classes, GPU-composited transforms & opacity.
+ * ============================================================================ */
+
+.scene-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--scene-bg-top, #0e1738) 0%,
+    var(--scene-bg-bottom, #1b285c) 100%
+  );
+}
+
+/* Outer camera motion layer (zoom-through / slide / fade) */
+.scene-camera-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: var(--scene-origin-x, 50%) var(--scene-origin-y, 52%);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Filter + scroll-linked depth blur wrapper */
+.scene-filter-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: filter, transform;
+  pointer-events: none;
+}
+
+.scene-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* SVG Architectural Archway Fallback */
+.scene-archway {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene-archway-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 52%;
+  will-change: transform;
+}
+
+.scene-archway-star {
+  animation: scene-twinkle 4.2s ease-in-out infinite alternate;
+}
+
+.scene-archway-star--slow {
+  animation-duration: 6.1s;
+}
+
+.scene-archway-star--fast {
+  animation-duration: 2.9s;
+}
+
+.scene-archway-lantern {
+  animation: scene-flicker 3.6s ease-in-out infinite alternate;
+}
+
+.scene-archway-lantern--alt {
+  animation-duration: 4.4s;
+  animation-delay: -1.3s;
+}
+
+@keyframes scene-twinkle {
+  0% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes scene-flicker {
+  0% {
+    opacity: 0.72;
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0.96;
+  }
+}
+
+/* Subtle warm ambient radial glow behind the central pavilion */
+.scene-pavilion-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  will-change: opacity;
+  animation: scene-pavilion-breathe 6.4s ease-in-out infinite alternate;
+}
+
+.scene-pavilion-glow--paused {
+  animation-play-state: paused;
+}
+
+@keyframes scene-pavilion-breathe {
+  0% {
+    filter: brightness(0.92);
+  }
+  100% {
+    filter: brightness(1.14);
+  }
+}
+
+/* Sky tint & rich twilight atmospheric vignette scrim */
+.scene-tint-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene-vignette-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* GPU-accelerated Particle Canvas overlay */
+.scene-particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  will-change: contents;
+}
+
+/* Subtle inline fallback notice when custom/intro video is missing */
+.scene-fallback-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(10, 15, 30, 0.76);
+  border: 1px solid rgba(230, 194, 122, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(248, 244, 234, 0.9);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.scene-fallback-badge svg {
+  flex-shrink: 0;
+  color: #e6c27a;
+}
+
+/* ============================================================================
+ * TimelineBar — Floating Video-Style Transport Controls
+ * ============================================================================ */
+
+.scene-timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 30, 54, 0.84) 0%,
+    rgba(11, 16, 33, 0.9) 100%
+  );
+  border: 1px solid rgba(230, 194, 122, 0.22);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: #f8f4ea;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.scene-timeline--compact {
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 14px;
+}
+
+.scene-tl-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.scene-tl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(230, 194, 122, 0.24);
+  border-radius: 50%;
+  background: rgba(230, 194, 122, 0.1);
+  color: #f8f4ea;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.scene-tl-btn--primary {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, #f0d08c 0%, #d4a652 100%);
+  border-color: rgba(255, 240, 200, 0.65);
+  color: #10162b;
+  box-shadow: 0 4px 16px rgba(230, 194, 122, 0.34);
+}
+
+.scene-tl-btn:hover {
+  border-color: rgba(230, 194, 122, 0.6);
+  background: rgba(230, 194, 122, 0.2);
+}
+
+.scene-tl-btn--primary:hover {
+  background: linear-gradient(135deg, #f6dca2 0%, #dfb462 100%);
+  box-shadow: 0 6px 20px rgba(230, 194, 122, 0.48);
+  transform: scale(1.04);
+}
+
+.scene-tl-btn:active {
+  transform: scale(0.95);
+}
+
+.scene-tl-btn:focus-visible {
+  outline: 2px solid #59c3ff;
+  outline-offset: 2px;
+}
+
+.scene-timeline--compact .scene-tl-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.scene-timeline--compact .scene-tl-btn--primary {
+  width: 36px;
+  height: 36px;
+}
+
+/* Scrubber area */
+.scene-tl-track-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 72px;
+  gap: 5px;
+}
+
+.scene-tl-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.scene-tl-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e6c27a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scene-tl-phase-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #59c3ff;
+  box-shadow: 0 0 8px rgba(89, 195, 255, 0.85);
+  transition: opacity 220ms ease, background-color 220ms ease;
+}
+
+.scene-tl-phase-dot--playing {
+  animation: scene-dot-pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes scene-dot-pulse {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.scene-tl-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(248, 244, 234, 0.78);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.scene-tl-scrubber {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+/* Chapter tick marks at 22%, 52%, 82% */
+.scene-tl-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene-tl-tick {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 8px;
+  border-radius: 1px;
+  background: rgba(248, 244, 234, 0.28);
+  transform: translate(-50%, -50%);
+}
+
+.scene-tl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(
+    90deg,
+    #e6c27a 0%,
+    #f6dca2 var(--tl-progress, 0%),
+    rgba(255, 255, 255, 0.16) var(--tl-progress, 0%),
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.scene-tl-range:focus-visible {
+  outline: 2px solid #59c3ff;
+  outline-offset: 4px;
+}
+
+.scene-tl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff8e7;
+  border: 2px solid #d4a652;
+  box-shadow:
+    0 0 0 3px rgba(230, 194, 122, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.scene-tl-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 5px rgba(230, 194, 122, 0.35),
+    0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.scene-tl-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff8e7;
+  border: 2px solid #d4a652;
+  box-shadow:
+    0 0 0 3px rgba(230, 194, 122, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.scene-tl-range::-moz-range-thumb:hover {
+  transform: scale(1.18);
+}
+
+.scene-tl-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+/* Desktop/Tablet inline time pill when not compact */
+.scene-tl-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 194, 122, 0.22);
+  background: rgba(230, 194, 122, 0.08);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(248, 244, 234, 0.85);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .scene-timeline {
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 13px;
+  }
+
+  .scene-tl-pill-badge {
+    display: none;
+  }
+
+  .scene-tl-phase {
+    font-size: 10px;
+  }
+
+  .scene-tl-time {
+    font-size: 10.5px;
+  }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .scene-archway-star,
+  .scene-archway-lantern,
+  .scene-pavilion-glow,
+  .scene-tl-phase-dot--playing {
+    animation: none !important;
+  }
+
+  .scene-camera-layer,
+  .scene-filter-layer,
+  .scene-tl-btn,
+  .scene-tl-range::-webkit-slider-thumb,
+  .scene-tl-range::-moz-range-thumb {
+    transition: none !important;
+  }
+}
